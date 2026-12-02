@@ -90,6 +90,40 @@ class Products(models.Model):
     def __str__(self):
         return self.product_name or ""
 
+    @property
+    def total_stock(self):
+        total = 0
+        for stock in self.stockitems_set.all():  
+            if stock.available_count:
+                total += stock.available_count
+        return total
+
+    @property
+    def stock_status(self):
+        if self.total_stock > 5:
+            return "много"
+        return "мало"
+
+    @property
+    def is_low_stock(self):
+        return self.total_stock <= 3
+
+    @property
+    def final_price(self):
+        has_orders_in_may = False
+        
+        for pos in self.orderposition_set.all():
+            date_str = pos.order.order_date
+            if date_str:
+                
+                if "05.2027" in date_str or "2027-05" in date_str:
+                    has_orders_in_may = True
+                    break
+                
+        if not has_orders_in_may and self.price:
+            return round(self.price * 0.75, 2)
+        return self.price
+
 
 class StockItems(models.Model):
     product = models.ForeignKey(Products, models.DO_NOTHING, db_column='product_id', blank=True, null=True)

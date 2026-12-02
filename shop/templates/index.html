@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="stylesheet" href="{% static 'css/style.css' %}" />
+		<title>Каталог снаряжения</title>
+	</head>
+	<body>
+		<section class="catalog">
+			<div class="container">
+				<div class="cards">
+					{% for product in products %}
+					<div class="card {% if product.is_low_stock %}low-stock{% endif %}">
+						<div class="card__media">
+							<img
+								src="{% if product.image %}{% static product.image %}{% else %}{% static 'picture.png' %}{% endif %}"
+								alt="{{ product.product_name }}"
+								class="card__img"
+							/>
+						</div>
+						<div class="card__body">
+							<h2 class="card__title">{{ product.factory.factory }} | {{ product.product_name }}</h2>
+							<div class="card__details">
+								<div class="card__details-list">
+									<span>Категория: {{ product.category.category }}</span>
+									<span>Количество: {{ product.stock_status }}</span>
+									<span>Материал: {{ product.components }}</span>
+								</div>
+								<div class="card__details-price">
+									{% if product.final_price < product.price %}
+									<span class="old-price">{{ product.price }} ₽</span>
+									<br />
+									<span class="price" style="color: red">{{ product.final_price }} ₽</span>
+									{% else %}
+									<span class="price">{{ product.price }} ₽</span>
+									{% endif %}
+								</div>
+							</div>
+						</div>
+					</div>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+	</body>
+</html>
