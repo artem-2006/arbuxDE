@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Корзина</title>
+	</head>
+	<body>
+		<a href="{% url 'home' %}">Назад в каталог</a>
+		<h1>Ваша корзина</h1>
+		<ul>
+			{% for item in cart_items %}
+			<li>
+				{{ item.product.product_name }} ({{ item.variant.variant }}) — {{ item.count }} шт. × {{ item.price }}
+				₽ =
+				<b>{{ item.item_total }} ₽</b>
+			</li>
+			{% empty %}
+			<li>Корзина пуста</li>
+			{% endfor %}
+		</ul>
+
+		{% if cart_items %}
+		<h3>Итого: {{ total_sum }} ₽</h3>
+		<form method="POST" action="{% url 'checkout' %}">
+			{% csrf_token %}
+			<button type="submit">Оформить заказ</button>
+		</form>
+		{% endif %}
+	</body>
+</html>

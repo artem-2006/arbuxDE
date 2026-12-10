@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Заказ №{{ order.id }}</title>
+	</head>
+	<body>
+		<a href="{% url 'orders_list' %}">Назад к списку</a>
+		<h1>Заказ №{{ order.id }} от {{ order.order_date }}</h1>
+		<p>Клиент: {{ order.user.last_name }} {{ order.user.first_name }}</p>
+
+		<h3>Состав заказа:</h3>
+		<table border="1">
+			<tr>
+				<th>Товар</th>
+				<th>Исполнение</th>
+				<th>Кол-во</th>
+				<th>Цена</th>
+				<th>Сумма</th>
+				<th>Действие</th>
+			</tr>
+			{% for item in items %}
+			<tr>
+				<td>{{ item.product.product_name }} ({{ item.product.factory.factory }})</td>
+				<td>{{ item.variant.variant }}</td>
+				<td>{{ item.count }}</td>
+				<td>{{ item.price_of_one }} ₽</td>
+				<td>{% widthratio item.count 1 item.price_of_one %} ₽</td>
+				<td><a href="{% url 'delete_position' item.id %}">Удалить</a></td>
+			</tr>
+			{% endfor %}
+		</table>
+		<h3>Итого: {{ total }} ₽</h3>
+
+		<h3>Добавить позицию:</h3>
+		<form method="POST">
+			{% csrf_token %}
+			<select name="product_id" required>
+				{% for p in all_products %}
+				<option value="{{ p.id }}">{{ p.product_name }}</option>
+				{% endfor %}
+			</select>
+			<input type="number" name="variant_id" placeholder="ID исполнения" required />
+			<input type="number" name="count" value="1" min="1" required />
+			<button type="submit">Добавить</button>
+		</form>
+	</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Список заказов</title>
+	</head>
+	<body>
+		<a href="{% url 'home' %}">На главную</a>
+		<h1>Управление заказами</h1>
+		<table border="1">
+			<tr>
+				<th>ID</th>
+				<th>Дата</th>
+				<th>ФИО Клиента</th>
+				<th>Действие</th>
+			</tr>
+			{% for order in orders %}
+			<tr>
+				<td>{{ order.id }}</td>
+				<td>{{ order.order_date }}</td>
+				<td>{{ order.user.last_name }} {{ order.user.first_name }} {{ order.user.ser_name }}</td>
+				<td>
+					<a href="{% url 'order_detail' forloop.counter %}">Открыть</a>
+				</td>
+			</tr>
+			{% endfor %}
+		</table>
+	</body>
+</html>

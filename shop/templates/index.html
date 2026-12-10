@@ -5,14 +5,52 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="stylesheet" href="{% static 'css/style.css' %}" />
+		<link rel="icon" href="{% static 'app.ico' %}" />
 		<title>Каталог снаряжения</title>
 	</head>
 	<body>
+		<div class="brand container" style="display: flex; align-items: center; margin-bottom: 20px">
+			<img src="{% static 'logo.png' %}" alt="Логотип" style="height: 50px; margin-right: 10px" />
+		</div>
+		<div class="container" style="text-align: right; margin-bottom: 20px">
+			{% if request.session.user_id %}
+			<b>Вы вошли как: {{ request.session.user_fio }} ({{ request.session.user_role }})</b>
+			<a href="{% url 'logout' %}">Выйти</a>
+			<a href="{% url 'cart_view' %}">Корзина</a>
+
+			{% if request.session.user_role == 'Администратор' or request.session.user_role == 'Менеджер' %}
+			<a href="{% url 'orders_list' %}">Управление заказами</a>
+			{% endif %} {% else %}
+			<a href="{% url 'login' %}">Войти</a>
+			{% endif %}
+		</div>
+
+		<div class="toolbar container" style="margin-bottom: 20px; display: flex; gap: 10px">
+			<input type="search" id="search" placeholder="Поиск по названию..." />
+
+			<select id="category-filter">
+				<option value="all">Все категории</option>
+				{% for item in categories %}
+				<option value="{{ item }}">{{ item }}</option>
+				{% endfor %}
+			</select>
+
+			<select id="sort-filter">
+				<option value="default">По умолчанию</option>
+				<option value="asc">По возрастанию (от дешевых)</option>
+				<option value="desc">По убыванию (от дорогих)</option>
+			</select>
+		</div>
 		<section class="catalog">
 			<div class="container">
 				<div class="cards">
 					{% for product in products %}
-					<div class="card {% if product.is_low_stock %}low-stock{% endif %}">
+					<div
+						class="card product-card {% if product.is_low_stock %}low-stock{% endif %}"
+						data-name="{{ product.product_name|lower }}"
+						data-category="{{ product.category.category }}"
+						data-price="{{ product.price }}"
+					>
 						<div class="card__media">
 							<img
 								src="{% if product.image %}{% static product.image %}{% else %}{% static 'picture.png' %}{% endif %}"
@@ -21,7 +59,11 @@
 							/>
 						</div>
 						<div class="card__body">
-							<h2 class="card__title">{{ product.factory.factory }} | {{ product.product_name }}</h2>
+							<h2 class="card__title">
+								<a href="{% url 'product_details' product.pk %}">
+									{{ product.factory.factory }} | {{ product.product_name }}
+								</a>
+							</h2>
 							<div class="card__details">
 								<div class="card__details-list">
 									<span>Категория: {{ product.category.category }}</span>
@@ -44,5 +86,40 @@
 				</div>
 			</div>
 		</section>
+		<script>
+			const search = document.getElementById("search");
+			const category = document.getElementById("category-filter");
+			const sort = document.getElementById("sort-filter");
+			const container = document.querySelector(".cards");
+
+			function doMagic() {
+				let cards = Array.from(document.querySelectorAll(".product-card"));
+
+				cards.forEach((card) => {
+					let nameMatch = card.dataset.name.includes(search.value.toLowerCase());
+					let catMatch = category.value === "all" || card.dataset.category === category.value;
+
+					if (nameMatch && catMatch) {
+						card.style.display = "flex";
+					} else {
+						card.style.display = "none";
+					}
+				});
+
+				if (sort.value !== "default") {
+					cards.sort((a, b) => {
+						let priceA = Number(a.dataset.price);
+						let priceB = Number(b.dataset.price);
+						return sort.value === "asc" ? priceA - priceB : priceB - priceA;
+					});
+
+					cards.forEach((card) => container.appendChild(card));
+				}
+			}
+
+			search.oninput = doMagic;
+			category.onchange = doMagic;
+			sort.onchange = doMagic;
+		</script>
 	</body>
 </html>

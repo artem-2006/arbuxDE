@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>{{ product.product_name }}</title>
+	</head>
+	<body>
+		<a href="{% url 'home' %}">Назад в каталог</a>
+		<h1>{{ product.factory.factory }} | {{ product.product_name }}</h1>
+		<img src="/static/{{ product.image }}" width="300" />
+		<p>
+			<b>Категория:</b>
+			{{ product.category.category }}
+		</p>
+		<p>
+			<b>Материал:</b>
+			{{ product.components }}
+		</p>
+		<p>
+			<b>Описание:</b>
+			{{ product.description }}
+		</p>
+		<p>
+			<b>Цена:</b>
+			{{ product.final_price }} ₽
+		</p>
+
+		<h4>Доступные исполнения:</h4>
+		<form method="POST" action="{% url 'add_to_cart' product.id %}">
+			{% csrf_token %}
+
+			<select name="variant_id" required>
+				<option value="">Выберите исполнение</option>
+
+				{% for stock in product.stockitems_set.all %} {% if stock.available_count > 0 %}
+
+				<option value="{{ stock.variant.id }}">
+					{{ stock.variant.variant }} (в наличии: {{ stock.available_count }} шт.)
+				</option>
+				{% endif %} {% endfor %}
+			</select>
+
+			<label>Количество:</label>
+			<input type="number" name="count" value="1" min="1" required />
+
+			<button type="submit">Добавить в корзину</button>
+		</form>
+	</body>
+</html>
